@@ -1,20 +1,20 @@
-This is a Python 3 version of blackwidow_enable.py that supports the Razer BlackWidow V4 X.  I use this on my own personal system which at this time is running Debian 13 with a full Wayland KDE desktop. It "works for me" but to the extent allowed by law use this at your own risk.  This script is provided as is, with no guarantees of any kind, again to the extent allowed by law.
+This Python 3 script is a version of an older Python 2 blackwidow_enable.py that supports the Razer BlackWidow V4 X.  I use this on my own personal system which at this time is running Debian 13 with a full Wayland KDE desktop. It "works for me" but use this at your own risk.  This script is provided as is, with no guarantees of any kind, to the extent allowed by law.
 
-## **Who This is For**
+## **Who this is for**
 
 Anyone who runs Linux and doesn't want to use OpenRazer for some reason, or can't get the DKMS driver to compile successfully.
 
-Using this script gives access to the M keys.  If it works properly they will register as F13 - F18.  They can then be bound to commands and scripts in the desktop, like any other key.
+Using this script gives access to the M keys.  When the script works as intended, the M keys register as F13–F18.  They can then be bound to commands and scripts in the desktop, like any other key.
 
 ## **Prerequisites**
 
-You will need to install the python3 usb support.  On Debian and Ubuntu you can run the following command:
+You will need to install Python 3 USB support.  On Debian and Ubuntu you can run the following command:
 
 `sudo apt install python3-usb`
 
-If the keyboard is used or you know it has been previously configured with Synapse, you may need to perform a factory reset on the keyboard.  You can accomplish this on the Razer BlackWidow V4 X by unplugging the keyboard, holding down `esc`, `caps` and the space bar, then plug it back in.  Wait for the lighting to stabilize, which shouldn't take more than a few seconds, then let go of the keys.
+If the keyboard has been used with Synapse, a factory reset may be necessary.  Unplug the keyboard, hold down `esc`, `caps` and the space bar, then plug it back in while continuing to hold the keys.  Wait for the lighting to stabilize, which shouldn't take more than a few seconds, then let go of the keys.
 
-If the reset is interrupted before the lighting stabilizes, the keyboard may become temporarily unresponsive. Repeat the reset procedure and let it complete; in my testing, this restored normal function.  But be aware that any reset of this kind does come with some inherent risk.
+If the reset is interrupted before the lighting stabilizes, the keyboard may become temporarily unresponsive. Repeat the reset procedure and let it complete.  In my testing, this restored normal function.  Be aware that a reset of this kind carries some risk.
 
 ## **Usage**
 
@@ -28,13 +28,13 @@ It will need to be rerun after every login to the desktop, or after the keyboard
 
 NOPASSWD rules allow scripts to run as root without a password. If your account can edit or replace the script—or any directory along its path—you could accidentally grant root access to modified code. Put the script in a root-owned location that your regular account cannot write to, and keep the sudoers rule restricted to the exact Python executable and script path. Avoid paths with spaces in this rule. After editing, validate the file with visudo before relying on it.
 
-You can add the command to startup commands in your desktop, however, if you do that you will have to use full paths in the command.  The command will be as follows:
+You can add the command to startup commands in your desktop.  You will have to use full paths in the command.  The command will be as follows:
 
 `/usr/bin/sudo`
 
 Then you can add the following as the command line arguments.
 
-`-n /usr/bin/python3 /path/blackwidow_enable.py`
+`-n /usr/bin/python3 /path-to-script-folder/blackwidow_enable.py`
 
 Then you will need to give permission for that command to be run without having to enter a password.  This works on Debian 13:
 
@@ -42,29 +42,53 @@ Then you will need to give permission for that command to be run without having 
 
 Then add the following:
 
-`[username—no brackets] ALL=(root) NOPASSWD: /usr/bin/python3 /path/blackwidow_enable.py`
+`username ALL=(root) NOPASSWD: /usr/bin/python3 /path-to-script-folder/blackwidow_enable.py`
+
+Substitute "username" with your user account name.
 
 ## **Notes**
 
-If you want to create a system for configurations that load with a system that loads apps for you, what I do is have a folder containing all my M key scripts.  They are given a name that contains a distinct app id that can be used in a script system, then I hard link them to the scripts that I have bound to the keys.
+If you want to create a script, or system of scripts, that load application configurations for you, as I have, I would suggest creating a folder containing all M key scripts.  You could give them a name that contains a distinct app id that can be used in a script.  Then you can hard link them to the scripts that are bound, in the desktop configuration to the M keys.  Note that hard links only work if the source and destination are located on the same filesystem.
 
-If you want to bind unicode characters to the keys, the following command works for that purpose.  The key point is that this works with wayland.  You will need to install ydotool to do this:
+If you want to bind Unicode characters to the keys, the following command works for that purpose.  This method works under Wayland.  You will need to install ydotool (`sudo apt install ydotool` on Debian 13) to do this:
 
 `wl-copy '°' && ydotool key 42:1 110:1 110:0 42:0`
+
+This will allow you to use M keys as you would any other key, with the exception that in this use case the key does not repeat when held down.  Pressing the M key will produce a single character with no key continuation.  That means it would be unsuitable for, for example, controlling movement in a game.
 
 While this script specifically supports the Razer BlackWidow V4 X, you could probably modify it to support other versions of the Razer BlackWidow keyboard by modifying the following line in the script:
 
 `USB_PRODUCT = 0x0293`
 
-All you would need is the product code, which you can find by running the following command:
-
-`lsusb`
+The product ID is one value you would need to change, which you can find by running `lsusb`.  There may be other changes necessary, but in my case that was the only change necessary to support differing BlackWidow keyboard versions.
 
 The line you are looking for would look something like this:
 
 `Bus 003 Device 003: ID 1532:0293 Razer USA, Ltd Razer BlackWidow V4 X`
 
 The product ID code would match the location and format of `0293`.
+
+One last note about key codes.  The easiest way to find the key code for a specific key is to install evtest:
+
+`sudo apt install evtest`
+
+Then run the following command:
+
+`sudo evtest /dev/input/eventN`
+
+To find the correct event device run the following command:
+
+`ls -l /dev/input/by-id/`
+
+Look for a line like this for the Razer BlackWidow V4 X keyboard:
+
+`lrwxrwxrwx 1 root root  9 Dec 19 21:25 usb-Razer_Razer_BlackWidow_V4_X-event-kbd -> ../event6`
+
+The symlink target shows the event device (for example, event6). Replace N in the command below with that number.  The resulting command would look like this:
+
+`sudo evtest /dev/input/event6`
+
+Press a key and the resulting output will provide the key code number to use in the ydotool command.
 
 ## **License and Credits**
 
