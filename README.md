@@ -26,7 +26,7 @@ It will need to be rerun after every login to the desktop, or after the keyboard
 
 ***Important notes on security for the following suggestion.***
 
-NOPASSWD rules allow scripts to run as root without a password. If your account can edit or replace the script—or any directory along its path—you could accidentally grant root access to modified code. Put the script in a root-owned location that your regular account cannot write to, and keep the sudoers rule restricted to the exact Python executable and script path. Avoid paths with spaces in this rule. After editing, validate the file with visudo before relying on it.
+NOPASSWD rules allow scripts to run as root without a password. If your account can edit or replace the script—or any directory along its path—you could accidentally grant root access to modified code. Put the script in a root-owned location that your regular account cannot write to, and keep the sudoers rule restricted to the exact Python executable and script path. Avoid paths with spaces in this rule. Only use visudo to edit sudoers rules.  Saving a file with visudo will validate it.
 
 You can add the command to startup commands in your desktop.  You will have to use full paths in the command.  The command will be as follows:
 
